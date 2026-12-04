@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>행운의 로또 번호 추천기 (5게임)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 36px 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #666666;
+            margin-bottom: 24px;
+        }
+
+        .games-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 280px;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .game-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid #eeeeee;
+        }
+
+        .game-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #555555;
+            width: 28px;
+            text-align: left;
+        }
+
+        .balls-wrap {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .ball {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            box-shadow: inset -2px -2px 6px rgba(0, 0, 0, 0.2), 0 3px 6px rgba(0, 0, 0, 0.1);
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        /* 동행복권 실제 공 색상 기준 */
+        .ball.yellow { background-color: #fbc400; text-shadow: 0 1px 2px rgba(0,0,0,0.3); } /* 1 ~ 10 */
+        .ball.blue   { background-color: #69c8f2; text-shadow: 0 1px 2px rgba(0,0,0,0.2); } /* 11 ~ 20 */
+        .ball.red    { background-color: #ff7272; text-shadow: 0 1px 2px rgba(0,0,0,0.2); } /* 21 ~ 30 */
+        .ball.gray   { background-color: #aaaaaa; text-shadow: 0 1px 2px rgba(0,0,0,0.2); } /* 31 ~ 40 */
+        .ball.green  { background-color: #b0d840; text-shadow: 0 1px 2px rgba(0,0,0,0.2); } /* 41 ~ 45 */
+
+        .placeholder-text {
+            color: #999999;
+            font-size: 15px;
+        }
+
+        button.generate-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        button.generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        button.generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .history-section {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+            text-align: left;
+            display: none;
+        }
+
+        .history-title {
+            font-size: 13px;
+            color: #888888;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #ff5252;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #333333;
+        }
+
+        .history-header {
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 4px;
+        }
+
+        .history-games {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #444444;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍀 행운의 로또 5게임 추천</h1>
+    <p class="subtitle">버튼을 눌러 한 번에 5조합의 번호를 받아보세요!</p>
+
+    <div class="games-container" id="gamesContainer">
+        <span class="placeholder-text">아래 버튼을 눌러 5게임 번호를 추첨하세요</span>
+    </div>
+
+    <button class="generate-btn" onclick="generateLottoSet()">5게임 추첨하기</button>
+
+    <div class="history-section" id="historySection">
+        <div class="history-title">
+            <span>최근 추첨 기록</span>
+            <button class="clear-btn" onclick="clearHistory()">기록 지우기</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+    </div>
+</div>
+
+<script>
+    let drawCount = 0;
+    const gameLabels = ['A', 'B', 'C', 'D', 'E'];
+
+    // 번호 구간별 공 색상 클래스 반환
+    function getBallColorClass(number) {
+        if (number <= 10) return 'yellow';
+        if (number <= 20) return 'blue';
+        if (number <= 30) return 'red';
+        if (number <= 40) return 'gray';
+        return 'green';
+    }
+
+    // 중복 없는 1~45 사이의 숫자 6개 생성 및 오름차순 정렬
+    function getSingleGameNumbers() {
+        const numbers = new Set();
+        while (numbers.size < 6) {
+            const randomNum = Math.floor(Math.random() * 45) + 1;
+            numbers.add(randomNum);
+        }
+        return Array.from(numbers).sort((a, b) => a - b);
+    }
+
+    // 버튼 클릭 시 5게임 생성 및 화면 렌더링
+    function generateLottoSet() {
+        const container = document.getElementById('gamesContainer');
+        container.innerHTML = '';
+
+        const fiveGames = [];
+
+        for (let i = 0; i < 5; i++) {
+            const numbers = getSingleGameNumbers();
+            fiveGames.push(numbers);
+
+            // 한 줄(게임) 영역 생성
+            const row = document.createElement('div');
+            row.className = 'game-row';
+
+            // A~E 라벨 생성
+            const label = document.createElement('span');
+            label.className = 'game-label';
+            label.textContent = gameLabels[i];
+            row.appendChild(label);
+
+            // 공 6개 묶음 영역 생성
+            const ballsWrap = document.createElement('div');
+            ballsWrap.className = 'balls-wrap';
+
+            numbers.forEach((num, idx) => {
+                const ball = document.createElement('div');
+                ball.className = `ball ${getBallColorClass(num)}`;
+                ball.textContent = num;
+                // 위에서 아래로, 왼쪽에서 오른쪽으로 순차 등장 애니메이션
+                ball.style.animationDelay = `${(i * 0.08) + (idx * 0.04)}s`;
+                ballsWrap.appendChild(ball);
+            });
+
+            row.appendChild(ballsWrap);
+            container.appendChild(row);
+        }
+
+        addHistory(fiveGames);
+    }
+
+    // 5게임 세트 추첨 기록 추가
+    function addHistory(fiveGames) {
+        drawCount++;
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        
+        historySection.style.display = 'block';
+
+        const li = document.createElement('li');
+        li.className = 'history-item';
+
+        const gamesHtml = fiveGames.map((nums, idx) => {
+            // 한 자리 숫자는 앞에 공백을 맞춰 정렬감 유지
+            const formattedNums = nums.map(n => String(n).padStart(2, '0')).join(', ');
+            return `<div><strong>${gameLabels[idx]}</strong> : ${formattedNums}</div>`;
+        }).join('');
+
+        li.innerHTML = `
+            <div class="history-header">${drawCount}회차 추첨 결과</div>
+            <div class="history-games">${gamesHtml}</div>
+        `;
+
+        historyList.prepend(li);
+    }
+
+    // 추첨 기록 초기화
+    function clearHistory() {
+        drawCount = 0;
+        document.getElementById('historyList').innerHTML = '';
+        document.getElementById('historySection').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
