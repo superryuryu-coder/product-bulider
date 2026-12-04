@@ -4,7 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>행운의 로또 번호 추천기 (5게임)</title>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+            const storageKey = 'lotto-theme';
+            let preference;
+
+            try {
+                const savedTheme = localStorage.getItem(storageKey);
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    preference = savedTheme;
+                }
+            } catch {
+                // 저장소를 사용할 수 없는 환경에서도 테마를 전환할 수 있다.
+            }
+
+            function applyTheme() {
+                const theme = preference ?? (systemTheme.matches ? 'dark' : 'light');
+                root.dataset.theme = theme;
+                document.getElementById('themeToggle')?.setAttribute('aria-pressed', String(theme === 'dark'));
+            }
+
+            applyTheme();
+            systemTheme.addEventListener('change', applyTheme);
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                    applyTheme();
+                    try {
+                        localStorage.setItem(storageKey, preference);
+                    } catch {
+                        // 현재 페이지에 적용한 테마는 계속 사용할 수 있다.
+                    }
+                });
+                applyTheme();
+            });
+        })();
+    </script>
     <style>
+        :root {
+            color-scheme: light;
+            --page: #f0f2f5;
+            --panel: #ffffff;
+            --surface: #f8f9fa;
+            --border: #eeeeee;
+            --heading: #1a1a1a;
+            --text: #444444;
+            --muted: #666666;
+            --accent: #4f46e5;
+            --danger: #b42332;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --page: #111827;
+            --panel: #1b2434;
+            --surface: #242f42;
+            --border: #3c4960;
+            --heading: #f1f5f9;
+            --text: #e0e7f3;
+            --muted: #b5c1d4;
+            --accent: #b4b5ff;
+            --danger: #ff9da4;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -17,12 +81,12 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-color: #f0f2f5;
+            background-color: var(--page);
             padding: 20px;
         }
 
         .container {
-            background-color: #ffffff;
+            background-color: var(--panel);
             padding: 36px 28px;
             border-radius: 20px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
@@ -31,15 +95,40 @@
             width: 100%;
         }
 
+        .theme-controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .theme-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            padding: 8px 12px;
+        }
+
+        .theme-toggle[aria-pressed="true"] {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
         h1 {
             font-size: 24px;
-            color: #1a1a1a;
+            color: var(--heading);
             margin-bottom: 8px;
         }
 
         p.subtitle {
             font-size: 14px;
-            color: #666666;
+            color: var(--muted);
             margin-bottom: 24px;
         }
 
@@ -56,16 +145,16 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background-color: #f8f9fa;
+            background-color: var(--surface);
             padding: 10px 16px;
             border-radius: 12px;
-            border: 1px solid #eeeeee;
+            border: 1px solid var(--border);
         }
 
         .game-label {
             font-size: 15px;
             font-weight: 700;
-            color: #555555;
+            color: var(--text);
             width: 28px;
             text-align: left;
         }
@@ -100,7 +189,7 @@
         .ball.green  { background-color: #b0d840; text-shadow: 0 1px 2px rgba(0,0,0,0.2); } /* 41 ~ 45 */
 
         .placeholder-text {
-            color: #999999;
+            color: var(--muted);
             font-size: 15px;
         }
 
@@ -130,14 +219,14 @@
         .history-section {
             margin-top: 28px;
             padding-top: 20px;
-            border-top: 1px solid #eeeeee;
+            border-top: 1px solid var(--border);
             text-align: left;
             display: none;
         }
 
         .history-title {
             font-size: 13px;
-            color: #888888;
+            color: var(--muted);
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
@@ -146,7 +235,7 @@
         .clear-btn {
             background: none;
             border: none;
-            color: #ff5252;
+            color: var(--danger);
             font-size: 12px;
             cursor: pointer;
             text-decoration: underline;
@@ -160,16 +249,16 @@
 
         .history-item {
             padding: 10px 12px;
-            background-color: #f8f9fa;
+            background-color: var(--surface);
             border-radius: 8px;
             margin-bottom: 8px;
             font-size: 13px;
-            color: #333333;
+            color: var(--text);
         }
 
         .history-header {
             font-weight: bold;
-            color: #4f46e5;
+            color: var(--accent);
             margin-bottom: 4px;
         }
 
@@ -179,7 +268,7 @@
             gap: 2px;
             font-family: monospace;
             font-size: 13px;
-            color: #444444;
+            color: var(--text);
         }
 
         @keyframes popIn {
@@ -193,6 +282,9 @@
 <body>
 
 <div class="container">
+    <div class="theme-controls">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">다크 모드</button>
+    </div>
     <h1>🍀 행운의 로또 5게임 추천</h1>
     <p class="subtitle">버튼을 눌러 한 번에 5조합의 번호를 받아보세요!</p>
 
